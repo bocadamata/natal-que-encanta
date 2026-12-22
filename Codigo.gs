@@ -1,6 +1,7 @@
 /** @OnlyCurrentDoc */
 const CANDIDATOS = ['Alex Sandro', 'Bruna Larrissa', 'Cacau Show', 'CNA', 'Drogaria Jeane',
   'José Geraldo', 'Lucas José', 'Luciana Maria', 'Monica Maria', 'Tânia Maria'];
+const FIM = new Date('2026-12-23T12:00:00-03:00');
 
 // Rode esta função UMA vez antes de publicar: cria as abas Votos e Resultado.
 function preparar() {
@@ -29,6 +30,7 @@ function limparTelefone(t) {
 
 // shortcut: não confirma por SMS que o número é da pessoa; adicionar código por SMS se houver fraude.
 function votar(nome, telefone, candidato) {
+  if (new Date() >= FIM) return { ok: false, msg: 'A votação foi encerrada em 23/12, às 12h.' };
   // Tira =, +, - e @ do começo para o nome não virar fórmula na planilha.
   nome = String(nome).replace(/^[\s=+\-@]+/, '').trim().slice(0, 80);
   const tel = limparTelefone(telefone);
