@@ -1,11 +1,11 @@
 # Natal que Encanta: votação popular
 
-Site em Google Apps Script. Os votos caem numa planilha do Google; cada celular vota uma vez.
+- `index.html`: a página, no GitHub Pages.
+- `Codigo.gs`: recebe o voto e grava na planilha do Google (Apps Script ligado à planilha). Cada celular vota uma vez.
 
-1. Numa planilha nova: Extensões > Apps Script.
-2. Cole `Codigo.gs` e crie um arquivo HTML `index` com o conteúdo de `index.html`.
-3. Rode `preparar` uma vez e autorize.
-4. Implantar > App da Web > executar como "Eu", acesso "Qualquer pessoa".
+Mudou o `Codigo.gs`? Cole no Apps Script e vá em Implantar > Gerenciar implantações > editar > Nova versão, para manter o mesmo endereço.
+
+Para encerrar a votação, arquive a implantação nessa mesma tela.
 
 Teste da regra de voto: `node teste.js`
 

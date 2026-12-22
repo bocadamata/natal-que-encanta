@@ -15,10 +15,11 @@ function preparar() {
   });
 }
 
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Natal que Encanta')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+// A página fica fora do Google e manda o voto para cá.
+function doPost(e) {
+  const d = JSON.parse(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify(votar(d.nome, d.telefone, d.voto)))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function limparTelefone(t) {

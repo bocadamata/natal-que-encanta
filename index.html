@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>Natal que Encanta</title>
 <meta name="claude:search" content="Página de votação popular de decoração de Natal, com galerias de fotos de dez participantes entre casas e comércios. A pessoa escolhe um, informa nome e telefone e vota. Fundo verde, círculo vermelho, estrelas e letreiro amarelo. Enquete, concurso de decoração natalina.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -96,7 +101,9 @@ const LISTA=[
 {"nome": "Tânia Maria", "tipo": "Casa", "fotos": ["1zPKxpD06VyxeiJTzOdiA3822QbCQx23z", "1dtv7C1OrX4NKSmzWv4OMfv1s5YIs9h9w", "1WkLdiL9zgx-0U613wGJ_pkvVX1XdSsRh", "1PkIAKR6saH6yUNMUEZqn6o_4jhD4kKI1", "1ZpQzMUcg-5wziQF6_tv6fG5oKmQTa932", "1iJsQSwh9aO_oOYrDYy22pS0wyN3lMg0k", "1OC4IQieUo9QkyC_yPIg2IDtzIWlL_75r", "1B5zJMDJ3V3vb3WxKqom1nbBXXYPWitUR", "1YHFUHB5UhV7SZtoMcJYmbU12KzSwhDuS", "1pXtF9FPRW_9LIm14wB0KrSvVtie2tYRI", "1h_Hv-LngE7KTHpdbFnvOMRd_SFtWmg6L", "17QdZT5pRomVrLOnP0SWFBGi9ojZEW9qL", "1HliUVo3CT2XGEQbn2P6rYQz0ktyvOJUO", "1nQMY9rH-04bqlIFxPQ_LeGkW0gz0JUxO", "1zxNPtuxJ4rzQQ5Deuth3CG1yiPsHNFyl", "1-PFbriTY_zsGKYIpVX2MrpWgKpLi_tWi", "1hJ93tuk45mKFXOyHIux8qg_dvmXF4Ijg", "1qkVnR8eALFYAJS-xMecjJ5AtC1s9uaEC", "1If78eG7sDrIzxCuI3VaYjEebwBXpOSP6", "1zlaVjqflrfZzBlo56Mwoz6OFF_Uagp_G", "14RVQK5GmHl_3KjouzN3ftsZkbzaGD4Km", "1_PWYDp4pa1dLZIp-WkkWeXTO4eHcx3R8"]}
 ];
 const $=id=>document.getElementById(id);
-const real=typeof google!=='undefined'&&google.script&&google.script.run;
+// FOTOS só existe na prévia, que não envia voto.
+const real=typeof FOTOS==='undefined';
+const API='https://script.google.com/macros/s/AKfycbyMeqswd789AcTThwKzGEHSwC2HaA2a-tH-uQ5RwBiDBckeA0K5pdLqS-mykmHVsCFa/exec';
 $('previa').hidden=!!real;if(real)$('previa').style.display='none';
 // shortcut: no site real as fotos vêm da pasta do Drive; se ela deixar de ser pública, as fotos somem.
 const foto=id=>real?'https://lh3.googleusercontent.com/d/'+id+'=w900':'fotos/'+id+'.jpg';
@@ -135,7 +142,8 @@ $('fechar').onclick=()=>$('janela').close();
 
 const usados=new Set();
 const enviar=(nome,tel,voto)=>real
-  ?new Promise((ok,erro)=>google.script.run.withSuccessHandler(ok).withFailureHandler(erro).votar(nome,tel,voto))
+  // Sem cookies: o Google dá erro a quem tem várias contas logadas.
+  ?fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({nome,telefone:tel,voto})}).then(r=>r.json())
   :Promise.resolve().then(()=>{
     const n=tel.replace(/\D/g,'').replace(/^0+/,'').replace(/^55(?=\d{11}$)/,'');
     if(!/^[1-9][1-9]9\d{8}$/.test(n))return{ok:false,msg:'Confira o número: DDD + 9 dígitos, como 82 9XXXX-XXXX.'};
