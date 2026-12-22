@@ -61,6 +61,19 @@ button{font:22px Gotkin,Impact,sans-serif;border:0;border-radius:12px;min-height
 form [type=submit]{margin-bottom:8px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){article:hover{transform:translateY(-6px)}.votar:hover::after,form [type=submit]:hover::after{transform:translateX(100%);transition:transform .6s}}
 button:disabled{opacity:.6;cursor:wait}
+#rank{grid-column:1/-1;border-radius:30px;padding:20px 16px;background:linear-gradient(165deg,#357f4d,#143d22);box-shadow:0 2px 0 #ffffff26 inset,0 10px 18px #0a1f1180,0 28px 50px #0a1f1199;display:flex;flex-direction:column}
+#rank h2{font-size:27px;color:var(--ouro)}#rank p{margin:0 0 12px;font-size:16px}
+#rank ol{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+#rank li{display:flex;align-items:center;gap:12px}
+.pos{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding-top:3px;font:18px Gotkin,Impact,sans-serif;background:#0b2012b8}
+.p1{background:linear-gradient(#fff0b8,#d99a2b);color:#3b2300}.p2{background:linear-gradient(#fff,#9aa5a0);color:#1d2a22}.p3{background:linear-gradient(#f0b98a,#9a5525);color:#2b1200}
+.barra{position:relative;flex:1;height:31px;border-radius:16px;background:#0b201299;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;border-radius:16px;background:linear-gradient(#e2554c,#a92a20)}
+.barra b{position:absolute;left:14px;top:4px;font:18px/1.2 Gotkin,Impact,sans-serif;text-transform:uppercase;white-space:nowrap;padding-top:3px;text-shadow:0 1px 3px #0009}
+.lider i{background:linear-gradient(#fff0b8,var(--ouro) 40%,#d99a2b)}.lider b{color:#3b2300;text-shadow:none}
+.qtd{flex:none;min-width:42px;text-align:right;font:21px Gotkin,Impact,sans-serif;color:var(--ouro)}
+@media(min-width:601px){#rank{padding:18px 26px}#rank h2{font-size:34px}.barra{height:34px}.barra b{font-size:20px;top:4px}.qtd{min-width:52px;font-size:24px}}
+@media(min-width:1020px){#rank{grid-column:2/-1}}
 :focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 footer{padding-block:32px 40px;background:var(--tijolo);text-align:center;font-size:16px}
 footer img{display:block;margin:0 auto 18px;width:min(80vw,350px);height:auto}
@@ -129,7 +142,8 @@ const foto=id=>real?'https://lh3.googleusercontent.com/d/'+id+'=w900':'fotos/'+i
 $('lista').innerHTML=LISTA.map((c,i)=>'<article><div class="fotos"><div class="trilho" tabindex="0" role="group" aria-label="Fotos de '+c.nome+'">'
   +c.fotos.map((f,n)=>'<img src="'+foto(f)+'" loading="lazy" alt="Decoração de '+c.nome+', foto '+(n+1)+' de '+c.fotos.length+'">').join('')
   +'</div><span class="conta" aria-hidden="true">1/'+c.fotos.length+'</span><button class="ant" aria-label="Foto anterior de '+c.nome+'">‹</button><button class="prox" aria-label="Próxima foto de '+c.nome+'">›</button></div>'
-  +'<div class="info"><div><h2>'+c.nome+'</h2><p>'+c.tipo+'</p></div><button class="votar" data-i="'+i+'" aria-label="Votar em '+c.nome+'">Votar</button></div></article>').join('');
+  +'<div class="info"><div><h2>'+c.nome+'</h2><p>'+c.tipo+'</p></div><button class="votar" data-i="'+i+'" aria-label="Votar em '+c.nome+'">Votar</button></div></article>').join('')
+  +'<section id="rank" aria-labelledby="rk"><h2 id="rk">Ranking de votos</h2><p id="total">Carregando…</p><ol id="posicoes"></ol></section>';
 
 document.querySelectorAll('.trilho').forEach(t=>t.onscroll=()=>{
   t.nextElementSibling.textContent=Math.round(t.scrollLeft/t.clientWidth)+1+'/'+t.children.length;
@@ -154,6 +168,24 @@ const contar=()=>{
 };
 const tique=setInterval(contar,1000);
 contar();
+
+// A resposta vem na mesma ordem de LISTA.
+const ranking=async()=>{
+  try{
+    const n=real?await fetch(API,{credentials:'omit'}).then(r=>r.json()):LISTA.map(()=>0);
+    const t=LISTA.map((c,i)=>({nome:c.nome,v:Number(n[i])||0})).sort((a,b)=>b.v-a.v),max=t[0].v,soma=t.reduce((s,c)=>s+c.v,0);
+    $('total').textContent=soma?'Parcial: '+soma.toLocaleString('pt-BR')+(soma===1?' voto':' votos')+' até agora':'Ainda sem votos. Seja a primeira pessoa a votar!';
+    $('posicoes').innerHTML=t.map(c=>{
+      const p=1+t.filter(o=>o.v>c.v).length;  // empate divide a mesma posição
+      return '<li class="'+(c.v&&p===1?'lider':'')+'"><span class="pos '+(c.v&&p<4?'p'+p:'')+'">'+(c.v?p:'–')+'</span><span class="barra"><i style="width:'+(max?c.v/max*100:0)+'%"></i><b>'+c.nome+'</b></span><span class="qtd">'+c.v.toLocaleString('pt-BR')+'</span></li>';
+    }).join('');
+  }catch{if(!$('posicoes').children.length)$('total').textContent='Ranking indisponível agora. A votação continua normal.'}
+};
+// Só busca com o ranking na tela, para sobrar fôlego do Google para os votos.
+let visivel=false;
+const olho=new IntersectionObserver(([e])=>{if(e.isIntersecting&&!visivel)ranking();visivel=e.isIntersecting});
+olho.observe($('rank'));
+setInterval(()=>{if(visivel&&!document.hidden)ranking()},60000);
 
 let atual;
 $('lista').onclick=e=>{

@@ -16,6 +16,19 @@ function preparar() {
   });
 }
 
+// Ranking: só o total de cada um, sem nome nem telefone. O cache poupa o Google quando muita gente abre o site.
+function doGet() {
+  const cache = CacheService.getScriptCache();
+  let json = cache.get('ranking');
+  if (!json) {
+    const aba = SpreadsheetApp.getActive().getSheetByName('Votos');
+    const votos = aba.getRange(1, 4, aba.getLastRow(), 1).getValues().map(l => l[0]);
+    json = JSON.stringify(CANDIDATOS.map(c => votos.filter(v => v === c).length));
+    cache.put('ranking', json, 30);
+  }
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+}
+
 // A página fica fora do Google e manda o voto para cá.
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
