@@ -1,0 +1,12 @@
+const fs=require('fs'),a=require('assert');
+const rows=[['Data','Nome','Telefone','Voto']];
+const aba={getLastRow:()=>rows.length,getRange:()=>({getValues:()=>rows.map(r=>[r[2]])}),appendRow:r=>rows.push([r[0],r[1],Number(r[2]),r[3]])};
+const env={SpreadsheetApp:{getActive:()=>({getSheetByName:()=>aba}),flush(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})}};
+const {votar}=new Function(...Object.keys(env),fs.readFileSync('Codigo.gs','utf8')+';return {votar}')(...Object.values(env));
+a(votar('Ana','(82) 99999-0001','CNA').ok);
+for(const t of ['82999990001','+55 82 99999-0001','082 99999 0001']) a(!votar('Outro nome',t,'Cacau Show').ok,t);
+a(votar('Rui','55 99999-0001','CNA').ok);           // DDD 55 não é código do país
+for(const t of ['','999990001','8233330001','82 99999']) a(!votar('Ana',t,'CNA').ok,t);
+a(!votar('','82999990002','CNA').ok); a(!votar('Ana','82999990002','X').ok);
+a(votar('=IMPORTXML(1)','82999990003','CNA').ok); a.equal(rows.at(-1)[1],'IMPORTXML(1)');
+a.equal(rows.length,4); console.log('ok');
