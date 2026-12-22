@@ -61,7 +61,8 @@ button{font:22px Gotkin,Impact,sans-serif;border:0;border-radius:12px;min-height
 form [type=submit]{margin-bottom:8px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){article:hover{transform:translateY(-6px)}.votar:hover::after,form [type=submit]:hover::after{transform:translateX(100%);transition:transform .6s}}
 button:disabled{opacity:.6;cursor:wait}
-#rank{grid-column:1/-1;border-radius:30px;padding:20px 16px;background:linear-gradient(165deg,#357f4d,#143d22);box-shadow:0 2px 0 #ffffff26 inset,0 10px 18px #0a1f1180,0 28px 50px #0a1f1199;display:flex;flex-direction:column}
+#chamada{grid-column:1/-1;text-align:center;font-size:clamp(23px,6.2vw,38px);color:var(--ouro)}
+#rank{order:9999;grid-column:1/-1;border-radius:30px;padding:20px 16px;background:linear-gradient(165deg,#357f4d,#143d22);box-shadow:0 2px 0 #ffffff26 inset,0 10px 18px #0a1f1180,0 28px 50px #0a1f1199;display:flex;flex-direction:column}
 #rank h2{font-size:27px;color:var(--ouro)}#rank p{margin:0 0 12px;font-size:16px}
 #rank ol{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 #rank li{display:flex;align-items:center;gap:12px}
@@ -74,13 +75,23 @@ button:disabled{opacity:.6;cursor:wait}
 .qtd{flex:none;min-width:42px;text-align:right;font:21px Gotkin,Impact,sans-serif;color:var(--ouro)}
 @media(min-width:601px){#rank{padding:18px 26px}#rank h2{font-size:34px}.barra{height:34px}.barra b{font-size:20px;top:4px}.qtd{min-width:52px;font-size:24px}}
 @media(min-width:1020px){#rank{grid-column:2/-1}}
+@media(max-width:600px){
+header{padding-block:20px 24px}h1 img{width:52vw}.plaquinha{width:66vw;margin-top:10px}.plaquinha h2{font-size:4.95vw}header p{margin-top:10px;font-size:16px}
+#prazo{margin-top:12px;padding:8px 12px 6px;font-size:15px}#relogio{margin:5px 0}#relogio span{width:68px;padding:10px 0 4px;font-size:13px}#relogio b{font-size:30px}
+main{grid-template-columns:1fr 1fr;gap:12px;padding-block:20px 40px}
+article{border-radius:22px;padding:7px}#lista .trilho{border-radius:16px}#lista .ant,#lista .prox{display:none}
+#lista .info{padding:10px 2px 6px;gap:6px}#lista .info h2{font-size:3.85vw;white-space:nowrap}#lista .info p{top:13px;left:13px;font-size:9px;padding:4px 7px}
+#lista .conta{top:6px;right:6px;font-size:13px;padding:0 8px}#lista .votar{min-height:46px;font-size:19px}
+}
 :focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
 footer{padding-block:32px 40px;background:var(--tijolo);text-align:center;font-size:16px}
 footer img{display:block;margin:0 auto 18px;width:min(80vw,350px);height:auto}
 footer p{margin:0}
 dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:var(--neve);color:#17331f}
-#ampla{width:auto;max-width:calc(100vw - 24px);max-height:none;padding:0;background:none;text-align:center;overflow:visible}
-#ampla img{display:block;max-width:100%;max-height:calc(100dvh - 120px);border-radius:22px;margin-bottom:12px}
+#ampla{width:min(560px,calc(100vw - 24px));padding:16px;background:linear-gradient(165deg,#357f4d,#143d22);color:var(--neve);text-align:center}
+#ampla h2{font-family:Gotkin,Impact,sans-serif;text-transform:uppercase;font-size:32px;color:var(--ouro)}
+#ampla .trilho img{aspect-ratio:auto;height:min(62dvh,640px);object-fit:contain;cursor:auto}
+#ampla .votar{margin-top:16px}#ampla .fechar{margin-top:16px}
 dialog::backdrop{background:#0b2012cc}
 dialog h2{font-family:Galoki,Georgia,serif;text-transform:none;font-size:34px;margin-bottom:6px;color:var(--tijolo)}dialog p{margin:0 0 14px}
 form{display:grid;gap:6px}label{font:20px Gotkin,Impact,sans-serif}
@@ -116,7 +127,7 @@ small{font-size:15px;color:#41604b}
 </form>
 <button class="fechar" id="fechar">Voltar</button>
 </dialog>
-<dialog id="ampla" aria-label="Foto inteira"><img alt=""><button class="fechar">Fechar</button></dialog>
+<dialog id="ampla" aria-labelledby="ampla-nome"><h2 id="ampla-nome"></h2><div class="fotos"></div><button class="votar">Votar</button><button class="fechar">Voltar</button></dialog>
 <script>
 {
 const LISTA=[
@@ -139,22 +150,39 @@ $('previa').hidden=!!real;if(real)$('previa').style.display='none';
 // shortcut: no site real as fotos vêm da pasta do Drive; se ela deixar de ser pública, as fotos somem.
 const foto=id=>real?'https://lh3.googleusercontent.com/d/'+id+'=w900':'fotos/'+id+'.jpg';
 
-$('lista').innerHTML=LISTA.map((c,i)=>'<article><div class="fotos"><div class="trilho" tabindex="0" role="group" aria-label="Fotos de '+c.nome+'">'
+// Ordem sorteada a cada visita, para ninguém ganhar voto só por aparecer primeiro.
+$('lista').innerHTML='<h2 id="chamada">São 10 participantes. Vote em apenas 1</h2>'+LISTA.map((c,i)=>'<article data-i="'+i+'" style="order:'+(1+Math.floor(Math.random()*1000))+'"><div class="fotos"><div class="trilho" tabindex="0" role="group" aria-label="Fotos de '+c.nome+'">'
   +c.fotos.map((f,n)=>'<img src="'+foto(f)+'" loading="lazy" alt="Decoração de '+c.nome+', foto '+(n+1)+' de '+c.fotos.length+'">').join('')
   +'</div><span class="conta" aria-hidden="true">1/'+c.fotos.length+'</span><button class="ant" aria-label="Foto anterior de '+c.nome+'">‹</button><button class="prox" aria-label="Próxima foto de '+c.nome+'">›</button></div>'
   +'<div class="info"><div><h2>'+c.nome+'</h2><p>'+c.tipo+'</p></div><button class="votar" data-i="'+i+'" aria-label="Votar em '+c.nome+'">Votar</button></div></article>').join('')
   +'<section id="rank" aria-labelledby="rk"><h2 id="rk">Ranking de votos</h2><p id="total">Carregando…</p><ol id="posicoes"></ol></section>';
 
-document.querySelectorAll('.trilho').forEach(t=>t.onscroll=()=>{
+const contarFotos=t=>t.onscroll=()=>{
   t.nextElementSibling.textContent=Math.round(t.scrollLeft/t.clientWidth)+1+'/'+t.children.length;
-});
-
-const ampliar=img=>{const a=$('ampla').firstChild;a.src=img.src;a.alt=img.alt;$('ampla').showModal()};
-$('ampla').onclick=()=>$('ampla').close();
-$('lista').onkeydown=e=>{
-  const t=e.target;
-  if(e.key==='Enter'&&t.className==='trilho')ampliar(t.children[Math.round(t.scrollLeft/t.clientWidth)]);
 };
+document.querySelectorAll('.trilho').forEach(contarFotos);
+const passar=b=>{
+  const t=b.parentNode.querySelector('.trilho');
+  t.scrollBy({left:b.className==='prox'?t.clientWidth:-t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
+
+// Tocar na foto abre todas as fotos daquele participante, com o botão de votar.
+const ampla=$('ampla');
+const ampliar=trilho=>{
+  const n=Math.round(trilho.scrollLeft/trilho.clientWidth),art=trilho.closest('article');
+  ampla.querySelector('h2').textContent=art.querySelector('h2').textContent;
+  ampla.querySelector('.fotos').innerHTML=trilho.parentNode.innerHTML;
+  const v=ampla.querySelector('.votar');if(v)v.dataset.i=art.dataset.i;
+  ampla.showModal();
+  const t=ampla.querySelector('.trilho');contarFotos(t);t.scrollLeft=n*t.clientWidth;
+};
+ampla.onclick=e=>{
+  const b=e.target.closest('button');
+  if(b&&b.closest('.fotos'))return passar(b);
+  if(b||e.target===ampla)ampla.close();
+  if(b&&b.dataset.i)abrirVoto(b.dataset.i);
+};
+$('lista').onkeydown=e=>{if(e.key==='Enter'&&e.target.className==='trilho')ampliar(e.target)};
 
 // O servidor também recusa voto depois desta hora.
 const FIM=new Date('2026-12-23T12:00:00-03:00');
@@ -188,18 +216,16 @@ olho.observe($('rank'));
 setInterval(()=>{if(visivel&&!document.hidden)ranking()},60000);
 
 let atual;
-$('lista').onclick=e=>{
-  if(e.target.matches('.trilho img'))return ampliar(e.target);
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i===undefined){
-    const t=b.parentNode.querySelector('.trilho');
-    t.scrollBy({left:b.className==='prox'?t.clientWidth:-t.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-    return;
-  }
-  atual=LISTA[b.dataset.i];
-  $('titulo').textContent=atual.nome;$('texto').textContent='Informe seu nome e celular para confirmar o voto.';
+const abrirVoto=i=>{
+  atual=LISTA[i];
+  $('titulo').textContent=atual.nome;$('texto').textContent='Você só pode votar em 1 dos 10 participantes. Informe seu nome e celular para confirmar.';
   $('erro').textContent='';$('form').style.display='';$('fechar').textContent='Voltar';
   $('janela').showModal();
+};
+$('lista').onclick=e=>{
+  if(e.target.matches('.trilho img'))return ampliar(e.target.parentNode);
+  const b=e.target.closest('button');if(!b)return;
+  b.dataset.i===undefined?passar(b):abrirVoto(b.dataset.i);
 };
 $('fechar').onclick=()=>$('janela').close();
 
